@@ -37,6 +37,8 @@ local function commons(robot, transforms, configurator)
 
     return {
         linear_Z_coordinate = 6,
+        slice_angular= "1:3",
+        slice_linear = "4:6",
         spatialVectorIndex = spatialVectorIndex,
         jointStateVectorIndex = jointStateVectorIndex,
         symbolicVariableToJoint = symbolicVariableToJoint,
