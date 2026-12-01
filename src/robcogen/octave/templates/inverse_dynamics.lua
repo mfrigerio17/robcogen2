@@ -5,22 +5,27 @@ ${heading}
 %  avoid code that computes the whole 6x6 matrix)
 @local base = robot.tree.base -- just an alias to simplify this template
 @if robot.isFloatingBase then
-function [tau «ids.acc(base)»] = «here.name»(«here.args.ip», «here.args.transforms», «ids.vel(base)», gravity, «here.args.qd», «here.args.qdd», «here.args.fext»)
+function [tau «ids.acc(base)»] = «here.name»(«here.args.ip», «here.args.transforms», «ids.vel(base)», «here.args.gravity», «here.args.qd», «here.args.qdd», «here.args.fext»)
 @else
-function tau = «here.name»(«here.args.ip», «here.args.transforms», «here.args.qd», «here.args.qdd», «here.args.fext»)
-
-g = 9.81;
+function tau = «here.name»(«here.args.ip», «here.args.transforms», «here.args.qd», «here.args.qdd», «here.args.gravity», «here.args.fext»)
 @end
 
 @if robot.isFloatingBase then
 if nargin < 7
     «here.args.fext» = cell(«robot.tree.nB»,1);
 @else
-if nargin < 5
+if nargin < 6
     «here.args.fext» = cell(«robot.tree.nB-1»,1);
 @ end
     «here.args.fext»(:) = {zeros(6,1)};
 end
+@if not robot.isFloatingBase then
+if nargin < 5
+    «here.args.gravity» = [0.0;0.0;-9.81];
+end
+@end
+
+
 
 %
 % Pass 1. Forward propagate velocities and accelerations
@@ -54,7 +59,8 @@ vcross = vcross_mx(«velocity»);
 
 @   else -- fixed base
 @    if parent == base then
-«acceler» = «child_X_parent»(:,«commons.linear_Z_coordinate») * g;
+«acceler» = zeros(6,1);
+«acceler»(«commons.slice_linear») = «child_X_parent»(«commons.slice_linear»,«commons.slice_linear») * (-«here.args.gravity»);
 «acceler»(«subspaceIdx») = «acceler»(«subspaceIdx») + «here.args.qdd»(«jid»);
 «velocity» = «spatialVelDueToJointOnly(myJoint, here.args.qd, jid)»;
 @
@@ -140,7 +146,7 @@ tau(«commons.jointStateVectorIndex(joint)») = ci.«ids.Ic(link)»(«idx»,:) *
 
 @ end
 
-«ids.acc(base)» = «ids.acc(base)» + gravity;
+«ids.acc(base)»(«commons.slice_linear») = «ids.acc(base)»(«commons.slice_linear») + «here.args.gravity»;
 
 @end
 end

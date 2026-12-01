@@ -1,15 +1,17 @@
 local template = [[
 @if robot.isFloatingBase then
-function [qdd «ids.acc(robot.base)»] = «here.name»(«here.args.ip», «here.args.transforms», «ids.vel(robot.base)», gravity, «here.args.qd», «here.args.tau», «here.args.fext»)
+function [qdd «ids.acc(robot.base)»] = «here.name»(«here.args.ip», «here.args.transforms», «ids.vel(robot.base)», «here.args.gravity», «here.args.qd», «here.args.tau», «here.args.fext»)
 @else
-function qdd = «here.name»(«here.args.ip», «here.args.transforms», «here.args.qd», «here.args.tau», «here.args.fext»)
-g = 9.81;
+function qdd = «here.name»(«here.args.ip», «here.args.transforms», «here.args.qd», «here.args.tau», «here.args.gravity», «here.args.fext»)
 @end
 
 @if robot.isFloatingBase then
 if nargin < 7
 @else
 if nargin < 5
+    «here.args.gravity» = [0.0;0.0;-9.81];
+end
+if nargin < 6
 @ end
 @for  _,link in sorted_links(robot.isFloatingBase) do
     «ids.biasF(link)» = zeros(6,1);
@@ -114,7 +116,8 @@ IaB = «child_X_parent»' * Ia_r * «child_X_parent»;    %% ctransform_Ia_revol
 @   local jid    = commons.jointStateVectorIndex(joint)
 @   local acc    = ids.acc(link)
 @   if (parent==robot.base and not robot.isFloatingBase) then
-«acc» = «child_mx_parent(link)»(:,«commons.linear_Z_coordinate») * g;
+«acc» = zeros(6,1);
+«acc»(«commons.slice_linear») = «child_mx_parent(link)»(«commons.slice_linear»,«commons.slice_linear») * (-«here.args.gravity»);
 @   else
 «acc» = «child_mx_parent(link)» * «ids.acc(parent)» + «ids.biasA(link)»;
 @   end
@@ -125,7 +128,7 @@ qdd(«jid») = («uTermName(link)» - dot(«UTermName(link)», «ids.acc(link)»
 
 @if robot.isFloatingBase then
 %   add gravity to the acceleration of the floating base
-«ids.acc(robot.base)» = «ids.acc(robot.base)» + gravity;
+«ids.acc(robot.base)»(«commons.slice_linear») = «ids.acc(robot.base)»(«commons.slice_linear») + «here.args.gravity»;
 @end
 end
 

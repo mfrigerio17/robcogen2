@@ -50,7 +50,7 @@ local config = {
             args = {
                 ip = "ip",
                 transforms = "xm",
-                q="q", qd="qd", qdd="qdd", fext="fext",
+                q="q", qd="qd", qdd="qdd", fext="fext", gravity="gravity",
             },
         },
         class_jsim = {
@@ -74,7 +74,7 @@ local config = {
             args = {
                 ip = "ip",
                 transforms = "xm",
-                q="q", qd="qd", tau="tau", fext="fext",
+                q="q", qd="qd", tau="tau", fext="fext", gravity="gravity",
             },
         },
         func_roys_model = {

@@ -44,8 +44,10 @@ quat = quat ./ norm(quat);
 world_R_base = quatToRotMx(quat);
 base_R_world = world_R_base';
 
-% Gravity vector in floating base coordinates
-gravity_base = base_R_world(:,3) * (-9.81);
+% Gravity vector in world and base coordinates
+#gravity_world = rand(3,1);
+gravity_world = [0.0; 0.0; -9.81];
+gravity_base = base_R_world * gravity_world;
 
 % base->world rotation matrix for spatial vectors
 world_RS_base = [world_R_base, zeros(3,3); zeros(3,3), world_R_base];
@@ -54,7 +56,7 @@ world_RS_base = [world_R_base, zeros(3,3); zeros(3,3), world_R_base];
 % RobCoGen Octave implementation of forward dynamics
 %
 robcogen_model.updateK(q);
-[me.qdd, me.base_a] = robcogen_model.FD(base_v, [0;0;0;gravity_base], qd, tau, fext(6:end));
+[me.qdd, me.base_a] = robcogen_model.FD(base_v, gravity_base, qd, tau, fext(6:end));
 
 %
 % Roy's routine. First prepare the inputs
@@ -65,7 +67,8 @@ Xfb(1:4) = quat;   % base orientation quaternion
 % foating base velocity in world coordinates, as required by Roy's function
 Xfb(8:end,1) = world_RS_base * base_v;
 
-% Roy's default gravity vector is fine; [0;0; -9.81] in world coordinates
+% Roy's custom gravity must be in world coordinates
+roy_model.gravity = gravity_world;
 
 % Actual forward dynamics
 [roy.xdfb, roy.qdd] = FDfb(roy_model, Xfb, q, qd, tau, fext);

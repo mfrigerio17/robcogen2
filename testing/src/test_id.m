@@ -22,14 +22,19 @@ q   = rand(dof,1);
 qd  = rand(dof,1);
 qdd = rand(dof,1);
 
+gravity = [0.0;0.0;-9.81];
+roy_model.gravity = gravity;
+
 % Random external forces
 for i = 1:dof
   fext{i} = rand(6,1);
+  #fext{i} = zeros(6,1);
 end
 
 % RobCoGen implementation:
 robcogen_model.xm.updateAll(q);
-me.tau = robcogen_model.ID(qd, qdd, fext);
+me.tau = robcogen_model.ID(qd, qdd, gravity, fext);
+
 
 % Roy's implementation
 roy.tau = ID(roy_model, q, qd, qdd, fext);

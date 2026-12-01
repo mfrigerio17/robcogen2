@@ -22,6 +22,9 @@ q   = rand(dof,1);
 qd  = rand(dof,1);
 tau = rand(dof,1);
 
+gravity = [0.0;0.0;-9.81];
+roy_model.gravity = gravity;
+
 % Random external forces
 for i = 1:dof
   fext{i} = rand(6,1);
@@ -29,7 +32,7 @@ end
 
 % RobCoGen implementation:
 robcogen_model.updateK(q);
-me.qdd = robcogen_model.FD(qd, tau, fext);
+me.qdd = robcogen_model.FD(qd, tau, gravity, fext);
 
 % Roy's implementation
 roy.qdd = FDab(roy_model, q, qd, tau, fext);
